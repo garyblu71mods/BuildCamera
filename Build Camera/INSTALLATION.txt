@@ -1,0 +1,193 @@
+========================================
+BUILD CAMERA - QUICK INSTALLATION GUIDE
+========================================
+
+FOR TESTERS: Follow these steps to install and test Build Camera mod.
+
+========================================
+STEP 1: INSTALL THE MOD
+========================================
+
+1. Extract the mod folder to:
+   C:\Program Files\Epic Games\KerbalSpaceProgram\KerbalSpaceProgram\GameData\BuildCamera\
+
+   Directory structure should look like:
+   GameData/
+   ├── BuildCamera/
+   │   ├── Plugins/
+   │   │   └── Build Camera.dll
+   │   ├── settings.json (will be created automatically after first run)
+   │   └── (other documentation files)
+   └── (other mods...)
+
+2. Verify Build Camera.dll is in:
+   C:\Program Files\Epic Games\KerbalSpaceProgram\KerbalSpaceProgram\GameData\BuildCamera\Plugins\
+
+========================================
+STEP 2: INSTALL FFMPEG (Required for streaming)
+========================================
+
+1. Download FFmpeg from:
+   https://www.gyan.dev/ffmpeg/builds/
+
+   Download the "full" version (most recent)
+
+2. Extract the ZIP file
+
+3. Copy ffmpeg.exe and ALL DLL files to:
+   C:\Program Files\Epic Games\KerbalSpaceProgram\KerbalSpaceProgram\ffmpeg\
+
+   You need at least:
+   - ffmpeg.exe
+   - avutil-XX.dll
+   - avcodec-XX.dll
+   - avformat-XX.dll
+   - swscale-XX.dll
+   (The XX may be different numbers depending on FFmpeg version)
+
+4. Verify it works:
+   - Open Command Prompt
+   - Run: "C:\Program Files\Epic Games\KerbalSpaceProgram\KerbalSpaceProgram\ffmpeg\ffmpeg.exe" -version
+   - Should show version info (not "not found" error)
+
+========================================
+STEP 3: LAUNCH KSP AND TEST
+========================================
+
+1. Start KSP
+
+2. Enter VAB (Vehicle Assembly Building) or SPH (Space Plane Hangar)
+   - Click "VAB" or "SPH" button from main menu
+
+3. Press ALT+B to open Build Camera GUI
+   - You should see a live camera preview
+   - The GUI should appear at top-left of screen
+
+4. Try these features:
+   ✓ Rotate sliders for X/Y/Z pivot (camera should move)
+   ✓ Adjust camera distance and height
+   ✓ Toggle Auto-Rotate
+   ✓ Click "Reset Pivot to (0,0,0)" button
+
+5. To close GUI: Press ALT+B again
+
+========================================
+STEP 4: TEST FFMPEG STREAMING (Optional)
+========================================
+
+1. With Build Camera GUI open, click "Start FFmpeg Stream"
+   - Status should change to "STREAMING TO FFmpeg"
+   - Look in console (?) for log messages
+
+2. If streaming works:
+   - FFmpeg is running in background
+   - Click "Stop FFmpeg Stream" to stop it
+
+3. If you see error "FFmpeg not found":
+   - Check ffmpeg.exe is in the correct folder (see STEP 2)
+   - Check file is executable
+   - Restart KSP
+
+========================================
+STEP 5: TEST OBS STREAMING (Optional)
+========================================
+
+Only do this if you have OBS Studio installed.
+
+1. Open OBS Studio
+
+2. Create a new Scene (or use existing)
+
+3. Add a Media Source:
+   - Right-click the Scene → Add Source → Media Source
+
+4. In the Media Source properties:
+   - Input/device: tcp://127.0.0.1:1234
+   - Make sure "Local File" is OFF/unchecked
+   - Click OK
+
+5. In KSP, click "Start FFmpeg Stream"
+
+6. OBS should show the Build Camera feed
+   - It may take 1-2 seconds to connect
+   - You should see your vessel/parts in the preview
+
+========================================
+TROUBLESHOOTING
+========================================
+
+Problem: GUI doesn't appear when pressing ALT+B
+→ Check KSP.log for errors
+→ Make sure mod is in correct GameData folder
+→ Try restarting KSP
+
+Problem: Pivot controls don't work
+→ Make sure you have parts in the editor
+→ Try resetting pivot with "Reset Pivot" button
+→ Check sliders are actually moving
+
+Problem: "FFmpeg not found" error
+→ Verify ffmpeg.exe exists: C:\...\KerbalSpaceProgram\ffmpeg\ffmpeg.exe
+→ Make sure ffmpeg executable (not just a folder)
+→ Check Windows antivirus isn't blocking it
+
+Problem: OBS shows no video
+→ Check FFmpeg is actually streaming (look at status in Build Camera GUI)
+→ Try restarting OBS Media Source
+→ Increase buffering to 500ms in OBS
+→ Check port 1234 isn't used by another app
+
+========================================
+WHAT TO REPORT
+========================================
+
+When reporting issues, tell me:
+1. What happened? (describe the problem)
+2. What did you expect to happen?
+3. Any error messages in KSP.log?
+4. Does preview/GUI work?
+5. Does streaming to FFmpeg work?
+6. Does OBS receive the stream?
+
+========================================
+KEYBOARD SHORTCUTS
+========================================
+
+Alt+B = Toggle Build Camera GUI visibility
+		(GUI is hidden by default)
+
+When GUI is open:
+- Adjust sliders to move camera pivot (X/Y/Z axes)
+- Click "Reset Pivot" to center camera on (0,0,0)
+- Click "Start FFmpeg Stream" to begin streaming
+
+========================================
+IMPORTANT NOTES
+========================================
+
+⚠ Camera settings are automatically saved to settings.json
+  - This file is in the Plugins folder
+  - Settings restore when you re-enter VAB/SPH
+
+⚠ Camera continues rendering even when GUI is closed
+  - Press Alt+B to hide the window
+  - Performance impact is minimal in background
+
+⚠ FFmpeg streaming stops if KSP window loses focus
+  - Keep KSP in focus while streaming
+  - Or streaming will pause/stop
+
+⚠ Only one instance of Build Camera per KSP session
+  - Don't try to run multiple streams
+
+========================================
+QUESTIONS?
+========================================
+
+For issues, check:
+1. This file again
+2. FFMPEG_SETUP.txt for detailed FFmpeg info
+3. KSP.log for error messages
+4. Windows Firewall (may block localhost:1234)
+
+========================================

@@ -1,0 +1,182 @@
+===================================
+Build Camera - FFmpeg Subprocess Integration
+===================================
+
+OVERVIEW:
+Build Camera now handles FFmpeg automatically via subprocess.
+No manual terminal commands needed! Everything runs in the background.
+
+===================================
+PREREQUISITE SETUP
+===================================
+
+1. Download FFmpeg (Windows x64 shared build):
+   https://ffmpeg.org/download.html
+   OR 
+   https://www.gyan.dev/ffmpeg/builds/
+
+2. Extract ffmpeg.exe and ALL DLL files to:
+   C:\Program Files\Epic Games\KerbalSpaceProgram\KerbalSpaceProgram\ffmpeg\
+
+   Example structure:
+   KerbalSpaceProgram/
+   ├── ffmpeg/
+   │   ├── ffmpeg.exe
+   │   ├── ffprobe.exe
+   │   ├── avutil-61.dll
+   │   ├── avcodec-63.dll
+   │   ├── avformat-63.dll
+   │   └── ... (other DLLs)
+   ├── GameData/
+   ├── Ships/
+   └── ...
+
+3. DO NOT put FFmpeg DLLs in GameData/BuildCamera/
+   KSP will try to load them as .NET assemblies and fail!
+
+===================================
+QUICK START
+===================================
+
+1. Start KSP and enter VAB or SPH (editor scene)
+
+2. Press Alt+B to open Build Camera GUI
+
+3. You should see:
+   ✓ Live preview of the vessel
+   ✓ Rotating camera around the ship
+   ✓ "Start FFmpeg Stream" button
+
+4. Click "Start FFmpeg Stream"
+   - FFmpeg process starts automatically
+   - Streams raw RGB24 (1280×720 @ 30fps) via stdin
+   - Encodes to H.264 MPEG-TS via TCP
+
+5. In OBS Studio, add Media Source:
+   - Input: tcp://127.0.0.1:1234
+   - Network buffering: 200ms
+   - Input buffer size: 200ms
+   - Click OK
+
+6. You should now see your Build Camera feed in OBS!
+
+7. To stop: Click "Stop FFmpeg Stream" button
+
+===================================
+OBS CONFIGURATION (Detailed)
+===================================
+
+Adding the Media Source:
+1. In OBS, right-click Scene → Add Source → Media Source
+2. Set properties:
+   - Input: tcp://127.0.0.1:1234
+   - Local File: OFF (unchecked)
+   - Network buffering: 200ms
+   - Input buffer size: 200ms
+   - Loop: OFF
+   - Use Hardware Decoding: ON (recommended)
+
+3. Click "OK" and wait 1-2 seconds for video to appear
+
+Advanced:
+- If video is choppy, increase buffering to 500ms
+- If you see artifacts, disable hardware decoding
+- If no video appears, check streaming status in Build Camera GUI (Alt+B)
+
+===================================
+TROUBLESHOOTING
+===================================
+
+Issue: "FFmpeg not found" in KSP.log
+Solution:
+  - Verify ffmpeg.exe exists: C:\Program Files\Epic Games\KerbalSpaceProgram\KerbalSpaceProgram\ffmpeg\ffmpeg.exe
+  - Check file is executable
+  - Check Windows Defender isn't blocking it
+
+Issue: OBS shows black/no video
+Solution:
+  - Check VAB/SPH has parts (empty scene = black preview)
+  - Verify KSP.log shows "[BuildCamera] FFmpeg streaming started!"
+  - Restart OBS Media Source
+  - Check port 1234 is not in use (Windows Firewall, other apps)
+
+Issue: Stream stops after 5-10 seconds
+Solution:
+  - Check KSP.log for errors
+  - Reduce bitrate in code (modify -b:v value)
+  - Close other applications to free memory
+  - Check CPU/GPU temperatures
+
+Issue: High CPU usage
+Solution:
+  - Reduce preview quality (if available)
+  - Disable autorotate (uncheck in GUI)
+  - Reduce OBS encoding bitrate separately
+
+===================================
+WHAT'S HAPPENING UNDER THE HOOD
+===================================
+
+1. Build Camera renders to RenderTexture (1280×720 @ 30fps)
+2. Each frame is read as RGB24 pixels
+3. Raw pixel data → piped to FFmpeg's stdin
+4. FFmpeg encodes to H.264 MPEG-TS
+5. MPEG-TS stream broadcast via TCP to localhost:1234
+6. OBS receives TCP stream and displays in Media Source
+
+Total latency: ~100-200ms (real-time for streaming purposes)
+
+===================================
+ADVANCED: CUSTOM OUTPUT
+===================================
+
+To change output format/port, edit BuildCameraRenderer.cs in StartStreamingToFFmpeg()
+
+Current FFmpeg arguments:
+  -f rawvideo -pixel_format rgb24 -video_size 1280x720 -framerate 30 -i pipe:0
+  -c:v libx264 -preset veryfast -b:v 32000k -bufsize 50000k
+  -f mpegts tcp://127.0.0.1:1234
+
+Examples:
+
+1. Stream to file instead:
+   Replace last line with: -f mp4 C:\Users\{user}\output.mp4
+
+2. Higher quality:
+   Replace -preset veryfast with: -preset fast
+   Replace -b:v 32000k with: -b:v 64000k
+
+3. RTMP stream to Twitch:
+   Replace last line with: -f flv rtmp://live.twitch.tv/app/{stream_key}
+
+4. UDP instead of TCP:
+   Replace last line with: -f mpegts udp://127.0.0.1:1234
+
+===================================
+FAQ
+===================================
+
+Q: Can I close the KSP window while streaming?
+A: No, the render loop stops when KSP is minimized. Keep it in focus.
+
+Q: Is this production-ready?
+A: It's good for streaming/recording. Not recommended for real-time broadcast
+   due to 30-50ms latency (use dedicated streaming software for that).
+
+Q: Can I run multiple instances?
+A: No, only one Build Camera FFmpeg stream per KSP instance.
+
+Q: Does this work on Linux/Mac?
+A: Code architecture supports it, but untested. May need PATH adjustments.
+
+Q: How do I record to disk instead of streaming?
+A: Modify the FFmpeg command to output to a file (see ADVANCED section).
+
+===================================
+VERSION INFO
+===================================
+
+Build Camera: v1.0 (FFmpeg Subprocess)
+Tested with: FFmpeg N-129501-g48f73e9288-20261204
+KSP Version: 1.12.5
+Target Framework: .NET Framework 4.7.2
